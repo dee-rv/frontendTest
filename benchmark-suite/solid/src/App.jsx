@@ -1,0 +1,141 @@
+import { createSignal, For } from 'solid-js';
+import { data } from './data';
+import { openDB, clearStore, saveItems, loadItems } from './idb';
+
+const dbReady = openDB().then(db => clearStore(db).then(() => db));
+
+const basicItems = data.map(d => ({
+  id: d.id,
+  primary: d.value,
+  imageUrl: '/item-icon.svg',
+  imageClass: 'w-8 h-8 shrink-0 rounded',
+}));
+
+function App() {
+  const [items, setItems] = createSignal([]);
+  const [renderTime, setRenderTime] = createSignal(null);
+  const [idbTime, setIdbTime] = createSignal(null);
+  const [apiTime, setApiTime] = createSignal(null);
+  const [avatarTime, setAvatarTime] = createSignal(null);
+
+  const runTest = () => {
+    const start = performance.now();
+    setItems(basicItems.slice());
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        setRenderTime((performance.now() - start).toFixed(2));
+      });
+    });
+  };
+
+  const runIdbTest = async () => {
+    const db = await dbReady;
+    const start = performance.now();
+    const stored = await loadItems(db);
+    let newItems;
+    if (stored.length > 0) {
+      newItems = stored;
+    } else {
+      newItems = basicItems.slice();
+      await saveItems(db, newItems);
+    }
+    setItems(newItems);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        setIdbTime((performance.now() - start).toFixed(2));
+      });
+    });
+  };
+
+  const runApiTest = async () => {
+    const start = performance.now();
+    const results = await Promise.all(
+      Array.from({ length: 10000 }, (_, i) =>
+        fetch(`https://jsonplaceholder.typicode.com/photos/${(i % 5000) + 1}`)
+          .then(r => r.json())
+          .catch(() => null)
+      )
+    );
+    setItems(
+      results.filter(Boolean).map(photo => ({
+        id: crypto.randomUUID(),
+        primary: photo.title,
+        imageUrl: photo.thumbnailUrl,
+        imageClass: 'w-10 h-10 shrink-0 rounded object-cover',
+      }))
+    );
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        setApiTime((performance.now() - start).toFixed(2));
+      });
+    });
+  };
+
+  const runAvatarTest = () => {
+    const start = performance.now();
+    setItems(
+      Array.from({ length: 10000 }, () => {
+        const num = Math.floor(Math.random() * 10000);
+        return {
+          id: crypto.randomUUID(),
+          primary: `Item ${num}`,
+          imageUrl: `https://ui-avatars.com/api/?name=Item${num}&background=random&size=100`,
+          imageClass: 'w-[100px] h-[100px] shrink-0 rounded',
+        };
+      })
+    );
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        setAvatarTime((performance.now() - start).toFixed(2));
+      });
+    });
+  };
+
+  const deleteItem = (id) => setItems(prev => prev.filter(item => item.id !== id));
+
+  return (
+    <div class="min-h-screen bg-gray-950 text-white p-8">
+      <div class="mb-6 flex flex-col gap-3">
+        <h1 class="text-3xl font-bold tracking-tight">SolidJS Benchmark</h1>
+        <div class="flex flex-wrap gap-3">
+          <button onClick={runTest} className="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-semibold rounded-lg transition-colors cursor-pointer">
+            Run Test
+          </button>
+          <button onClick={runIdbTest} class="px-5 py-2 bg-cyan-600 hover:bg-cyan-500 active:bg-cyan-700 text-white font-semibold rounded-lg transition-colors cursor-pointer">
+            Run IndexedDB Test
+          </button>
+          <button onClick={runApiTest} class="px-5 py-2 bg-amber-600 hover:bg-amber-500 active:bg-amber-700 text-white font-semibold rounded-lg transition-colors cursor-pointer">
+            Run API Test
+          </button>
+          <button onClick={runAvatarTest} class="px-5 py-2 bg-violet-600 hover:bg-violet-500 active:bg-violet-700 text-white font-semibold rounded-lg transition-colors cursor-pointer">
+            Run Avatar Test
+          </button>
+        </div>
+        <div class="flex flex-col gap-1">
+          {renderTime() !== null && <p class="text-emerald-400 font-mono text-sm font-semibold">Final Render Time: {renderTime()}ms</p>}
+          {idbTime() !== null && <p class="text-cyan-400 font-mono text-sm font-semibold">IndexedDB Render Time: {idbTime()}ms</p>}
+          {apiTime() !== null && <p class="text-amber-400 font-mono text-sm font-semibold">API Test Time: {apiTime()}ms</p>}
+          {avatarTime() !== null && <p class="text-violet-400 font-mono text-sm font-semibold">Avatar Test Time: {avatarTime()}ms</p>}
+        </div>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <For each={items()}>
+          {(item) => (
+            <div class="flex items-center gap-3 bg-gray-800/50 hover:bg-gray-800 rounded-lg px-4 py-2.5 transition-colors">
+              <img src={item.imageUrl} alt="" class={item.imageClass} />
+              <span class="flex-1 text-gray-300 text-sm truncate">{item.primary}</span>
+              <button
+                onClick={() => deleteItem(item.id)}
+                class="shrink-0 px-3 py-1 text-xs rounded-md bg-red-500/10 hover:bg-red-500 text-red-400 hover:text-white border border-red-500/20 hover:border-red-500 transition-all cursor-pointer"
+              >
+                Delete
+              </button>
+            </div>
+          )}
+        </For>
+      </div>
+    </div>
+  );
+}
+
+export default App;
