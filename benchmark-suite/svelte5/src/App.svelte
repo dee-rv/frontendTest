@@ -87,6 +87,15 @@
   function deleteItem(id) {
     items = items.filter(item => item.id !== id);
   }
+
+  let listEl;
+  function runAnimationTest() {
+    if (!listEl) return;
+    listEl.classList.remove('animate-items');
+    void listEl.offsetWidth;
+    listEl.classList.add('animate-items');
+    setTimeout(() => listEl.classList.remove('animate-items'), 600);
+  }
 </script>
 
 <div class="min-h-screen bg-gray-950 text-white p-8">
@@ -105,6 +114,9 @@
       <button onclick={runAvatarTest} class="px-5 py-2 bg-violet-600 hover:bg-violet-500 active:bg-violet-700 text-white font-semibold rounded-lg transition-colors cursor-pointer">
         Run Avatar Test
       </button>
+      <button onclick={runAnimationTest} class="px-5 py-2 bg-teal-600 hover:bg-teal-500 active:bg-teal-700 text-white font-semibold rounded-lg transition-colors cursor-pointer">
+        Animate All
+      </button>
     </div>
     <div class="flex flex-col gap-1">
       {#if renderTime !== null}<p class="text-emerald-400 font-mono text-sm font-semibold">Final Render Time: {renderTime}ms</p>{/if}
@@ -113,7 +125,7 @@
       {#if avatarTime !== null}<p class="text-violet-400 font-mono text-sm font-semibold">Avatar Test Time: {avatarTime}ms</p>{/if}
     </div>
   </div>
-  <div class="flex flex-col gap-1.5">
+  <div bind:this={listEl} class="flex flex-col gap-1.5">
     {#each items as item (item.id)}
       <div class="flex items-center gap-3 bg-gray-800/50 hover:bg-gray-800 rounded-lg px-4 py-2.5 transition-colors">
         <img src={item.imageUrl} alt="" class={item.imageClass} />

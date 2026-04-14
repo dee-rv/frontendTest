@@ -94,6 +94,15 @@ function App() {
 
   const deleteItem = (id) => setItems(prev => prev.filter(item => item.id !== id));
 
+  let listEl;
+  const runAnimationTest = () => {
+    if (!listEl) return;
+    listEl.classList.remove('animate-items');
+    void listEl.offsetWidth;
+    listEl.classList.add('animate-items');
+    setTimeout(() => listEl.classList.remove('animate-items'), 600);
+  };
+
   return (
     <div class="min-h-screen bg-gray-950 text-white p-8">
       <div class="mb-6 flex flex-col gap-3">
@@ -111,6 +120,9 @@ function App() {
           <button onClick={runAvatarTest} class="px-5 py-2 bg-violet-600 hover:bg-violet-500 active:bg-violet-700 text-white font-semibold rounded-lg transition-colors cursor-pointer">
             Run Avatar Test
           </button>
+          <button onClick={runAnimationTest} class="px-5 py-2 bg-teal-600 hover:bg-teal-500 active:bg-teal-700 text-white font-semibold rounded-lg transition-colors cursor-pointer">
+            Animate All
+          </button>
         </div>
         <div class="flex flex-col gap-1">
           {renderTime() !== null && <p class="text-emerald-400 font-mono text-sm font-semibold">Final Render Time: {renderTime()}ms</p>}
@@ -119,7 +131,7 @@ function App() {
           {avatarTime() !== null && <p class="text-violet-400 font-mono text-sm font-semibold">Avatar Test Time: {avatarTime()}ms</p>}
         </div>
       </div>
-      <div class="flex flex-col gap-1.5">
+      <div ref={el => (listEl = el)} class="flex flex-col gap-1.5">
         <For each={items()}>
           {(item) => (
             <div class="flex items-center gap-3 bg-gray-800/50 hover:bg-gray-800 rounded-lg px-4 py-2.5 transition-colors">

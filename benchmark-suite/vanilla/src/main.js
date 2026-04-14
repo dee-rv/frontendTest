@@ -52,13 +52,14 @@ function mountBenchmark() {
   const idbBtn = makeButton('Run IndexedDB Test', 'bg-cyan-600 hover:bg-cyan-500 active:bg-cyan-700');
   const apiBtn = makeButton('Run API Test', 'bg-amber-600 hover:bg-amber-500 active:bg-amber-700');
   const avatarBtn = makeButton('Run Avatar Test', 'bg-violet-600 hover:bg-violet-500 active:bg-violet-700');
+  const animBtn = makeButton('Animate All', 'bg-teal-600 hover:bg-teal-500 active:bg-teal-700');
 
   const renderTimeEl = makeTimeDisplay('text-emerald-400');
   const idbTimeEl = makeTimeDisplay('text-cyan-400');
   const apiTimeEl = makeTimeDisplay('text-amber-400');
   const avatarTimeEl = makeTimeDisplay('text-violet-400');
 
-  btnRow.append(runBtn, idbBtn, apiBtn, avatarBtn);
+  btnRow.append(runBtn, idbBtn, apiBtn, avatarBtn, animBtn);
   timeRow.append(renderTimeEl, idbTimeEl, apiTimeEl, avatarTimeEl);
   header.append(h1, btnRow, timeRow);
   app.append(header, list);
@@ -136,6 +137,13 @@ function mountBenchmark() {
     }));
     renderItems(newItems);
     showTime(apiTimeEl, 'API Test Time', start);
+  });
+
+  animBtn.addEventListener('click', () => {
+    list.classList.remove('animate-items');
+    void list.offsetWidth;
+    list.classList.add('animate-items');
+    setTimeout(() => list.classList.remove('animate-items'), 600);
   });
 
   avatarBtn.addEventListener('click', () => {

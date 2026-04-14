@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { block } from 'million/react';
 import { data } from './data';
 import { openDB, clearStore, saveItems, loadItems } from './idb';
@@ -34,6 +34,7 @@ function App() {
   const [idbTime, setIdbTime] = useState(null);
   const [apiTime, setApiTime] = useState(null);
   const [avatarTime, setAvatarTime] = useState(null);
+  const listRef = useRef(null);
 
   const runTest = () => {
     const start = performance.now();
@@ -109,6 +110,15 @@ function App() {
     });
   };
 
+  const runAnimationTest = () => {
+    const el = listRef.current;
+    if (!el) return;
+    el.classList.remove('animate-items');
+    void el.offsetWidth;
+    el.classList.add('animate-items');
+    setTimeout(() => el.classList.remove('animate-items'), 600);
+  };
+
   const handleListClick = (e) => {
     if (e.target.tagName === 'BUTTON') {
       const itemEl = e.target.closest('[data-id]');
@@ -136,6 +146,9 @@ function App() {
           <button onClick={runAvatarTest} className="px-5 py-2 bg-violet-600 hover:bg-violet-500 active:bg-violet-700 text-white font-semibold rounded-lg transition-colors cursor-pointer">
             Run Avatar Test
           </button>
+          <button onClick={runAnimationTest} className="px-5 py-2 bg-teal-600 hover:bg-teal-500 active:bg-teal-700 text-white font-semibold rounded-lg transition-colors cursor-pointer">
+            Animate All
+          </button>
         </div>
         <div className="flex flex-col gap-1">
           {renderTime !== null && <p className="text-emerald-400 font-mono text-sm font-semibold">Final Render Time: {renderTime}ms</p>}
@@ -144,7 +157,7 @@ function App() {
           {avatarTime !== null && <p className="text-violet-400 font-mono text-sm font-semibold">Avatar Test Time: {avatarTime}ms</p>}
         </div>
       </div>
-      <div className="flex flex-col gap-1.5" onClick={handleListClick}>
+      <div ref={listRef} className="flex flex-col gap-1.5" onClick={handleListClick}>
         {items.map(item => (
           <Item key={item.id} id={item.id} primary={item.primary} imageUrl={item.imageUrl} imageClass={item.imageClass} />
         ))}
