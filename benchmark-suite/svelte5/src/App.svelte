@@ -48,17 +48,14 @@
 
   async function runApiTest() {
     const start = performance.now();
-    const results = await Promise.all(
-      Array.from({ length: 10000 }, (_, i) =>
-        fetch(`https://jsonplaceholder.typicode.com/photos/${(i % 5000) + 1}`)
-          .then(r => r.json())
-          .catch(() => null)
-      )
-    );
+    const results = Array.from({ length: 10000 }, (_, i) => ({
+      id: (i % 5000) + 1,
+      title: `Mock Photo ${i + 1}`,
+      // thumbnailUrl: `https://via.placeholder.com/150/${Math.floor(Math.random()*16777215).toString(16)}`
+    }));
     items = results.filter(Boolean).map(photo => ({
       id: crypto.randomUUID(),
       primary: photo.title,
-      imageUrl: photo.thumbnailUrl,
       imageClass: 'w-10 h-10 shrink-0 rounded object-cover',
     }));
     requestAnimationFrame(() => {
@@ -72,10 +69,11 @@
     const start = performance.now();
     items = Array.from({ length: 10000 }, () => {
       const num = Math.floor(Math.random() * 10000);
+      const num2 = Math.min(50, num);
       return {
         id: crypto.randomUUID(),
         primary: `Item ${num}`,
-        imageUrl: `https://ui-avatars.com/api/?name=Item${num}&background=random&size=100`,
+        imageUrl: `https://ui-avatars.com/api/?name=Item${num2}&background=random&size=100`,
         imageClass: 'w-[100px] h-[100px] shrink-0 rounded',
       };
     });
@@ -88,6 +86,15 @@
 
   function deleteItem(id) {
     items = items.filter(item => item.id !== id);
+  }
+
+  let listEl;
+  function runAnimationTest() {
+    if (!listEl) return;
+    listEl.classList.remove('animate-items');
+    void listEl.offsetWidth;
+    listEl.classList.add('animate-items');
+    setTimeout(() => listEl.classList.remove('animate-items'), 600);
   }
 </script>
 
@@ -107,6 +114,9 @@
       <button onclick={runAvatarTest} class="px-5 py-2 bg-violet-600 hover:bg-violet-500 active:bg-violet-700 text-white font-semibold rounded-lg transition-colors cursor-pointer">
         Run Avatar Test
       </button>
+      <button onclick={runAnimationTest} class="px-5 py-2 bg-teal-600 hover:bg-teal-500 active:bg-teal-700 text-white font-semibold rounded-lg transition-colors cursor-pointer">
+        Animate All
+      </button>
     </div>
     <div class="flex flex-col gap-1">
       {#if renderTime !== null}<p class="text-emerald-400 font-mono text-sm font-semibold">Final Render Time: {renderTime}ms</p>{/if}
@@ -115,7 +125,7 @@
       {#if avatarTime !== null}<p class="text-violet-400 font-mono text-sm font-semibold">Avatar Test Time: {avatarTime}ms</p>{/if}
     </div>
   </div>
-  <div class="flex flex-col gap-1.5">
+  <div bind:this={listEl} class="flex flex-col gap-1.5">
     {#each items as item (item.id)}
       <div class="flex items-center gap-3 bg-gray-800/50 hover:bg-gray-800 rounded-lg px-4 py-2.5 transition-colors">
         <img src={item.imageUrl} alt="" class={item.imageClass} />

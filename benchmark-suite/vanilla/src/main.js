@@ -52,13 +52,14 @@ function mountBenchmark() {
   const idbBtn = makeButton('Run IndexedDB Test', 'bg-cyan-600 hover:bg-cyan-500 active:bg-cyan-700');
   const apiBtn = makeButton('Run API Test', 'bg-amber-600 hover:bg-amber-500 active:bg-amber-700');
   const avatarBtn = makeButton('Run Avatar Test', 'bg-violet-600 hover:bg-violet-500 active:bg-violet-700');
+  const animBtn = makeButton('Animate All', 'bg-teal-600 hover:bg-teal-500 active:bg-teal-700');
 
   const renderTimeEl = makeTimeDisplay('text-emerald-400');
   const idbTimeEl = makeTimeDisplay('text-cyan-400');
   const apiTimeEl = makeTimeDisplay('text-amber-400');
   const avatarTimeEl = makeTimeDisplay('text-violet-400');
 
-  btnRow.append(runBtn, idbBtn, apiBtn, avatarBtn);
+  btnRow.append(runBtn, idbBtn, apiBtn, avatarBtn, animBtn);
   timeRow.append(renderTimeEl, idbTimeEl, apiTimeEl, avatarTimeEl);
   header.append(h1, btnRow, timeRow);
   app.append(header, list);
@@ -124,31 +125,37 @@ function mountBenchmark() {
 
   apiBtn.addEventListener('click', async () => {
     const start = performance.now();
-    const results = await Promise.all(
-      Array.from({ length: 10000 }, (_, i) =>
-        fetch(`https://jsonplaceholder.typicode.com/photos/${(i % 5000) + 1}`)
-          .then(r => r.json())
-          .catch(() => null)
-      )
-    );
+    const results = Array.from({ length: 10000 }, (_, i) => ({
+      id: (i % 5000) + 1,
+      title: `Mock Photo ${i + 1}`,
+      // thumbnailUrl: `https://via.placeholder.com/150/${Math.floor(Math.random()*16777215).toString(16)}`
+    }));
     const newItems = results.filter(Boolean).map(photo => ({
       id: crypto.randomUUID(),
       primary: photo.title,
-      imageUrl: photo.thumbnailUrl,
       imageClass: 'w-10 h-10 shrink-0 rounded object-cover',
     }));
     renderItems(newItems);
     showTime(apiTimeEl, 'API Test Time', start);
   });
 
+  animBtn.addEventListener('click', () => {
+    list.classList.remove('animate-items');
+    void list.offsetWidth;
+    list.classList.add('animate-items');
+    setTimeout(() => list.classList.remove('animate-items'), 600);
+  });
+
   avatarBtn.addEventListener('click', () => {
     const start = performance.now();
     const newItems = Array.from({ length: 10000 }, () => {
       const num = Math.floor(Math.random() * 10000);
+      const num2 = Math.min(50, num);
+
       return {
         id: crypto.randomUUID(),
         primary: `Item ${num}`,
-        imageUrl: `https://ui-avatars.com/api/?name=Item${num}&background=random&size=100`,
+        imageUrl: `https://ui-avatars.com/api/?name=Item${num2}&background=random&size=100`,
         imageClass: 'w-[100px] h-[100px] shrink-0 rounded',
       };
     });

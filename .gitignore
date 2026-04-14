@@ -30,3 +30,5 @@ yarn-error.log*
 
 node_modules
 **/node_modules/
+dist
+.DS_Store
