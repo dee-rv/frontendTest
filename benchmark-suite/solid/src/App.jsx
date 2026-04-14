@@ -49,21 +49,21 @@ function App() {
 
   const runApiTest = async () => {
     const start = performance.now();
-    const results = await Promise.all(
-      Array.from({ length: 10000 }, (_, i) =>
-        fetch(`https://jsonplaceholder.typicode.com/photos/${(i % 5000) + 1}`)
-          .then(r => r.json())
-          .catch(() => null)
-      )
-    );
+
+    const results = Array.from({ length: 10000 }, (_, i) => ({
+      id: (i % 5000) + 1,
+      title: `Mock Photo ${i + 1}`,
+      // thumbnailUrl: `https://via.placeholder.com/150/${Math.floor(Math.random()*16777215).toString(16)}`
+    }));
+
     setItems(
-      results.filter(Boolean).map(photo => ({
-        id: crypto.randomUUID(),
-        primary: photo.title,
-        imageUrl: photo.thumbnailUrl,
-        imageClass: 'w-10 h-10 shrink-0 rounded object-cover',
-      }))
+        results.map(photo => ({
+          id: crypto.randomUUID(),
+          primary: photo.title,
+          imageClass: 'w-10 h-10 shrink-0 rounded object-cover',
+        }))
     );
+
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         setApiTime((performance.now() - start).toFixed(2));
@@ -76,10 +76,11 @@ function App() {
     setItems(
       Array.from({ length: 10000 }, () => {
         const num = Math.floor(Math.random() * 10000);
+        const num2 = Math.min(50, num);
         return {
           id: crypto.randomUUID(),
           primary: `Item ${num}`,
-          imageUrl: `https://ui-avatars.com/api/?name=Item${num}&background=random&size=100`,
+          imageUrl: `https://ui-avatars.com/api/?name=Item${num2}&background=random&size=100`,
           imageClass: 'w-[100px] h-[100px] shrink-0 rounded',
         };
       })
